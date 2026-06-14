@@ -1,0 +1,71 @@
+spring:
+  application:
+    name: eco-platform
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ecology
+    username: ecology
+    password: ecology_secret
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  ai:
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      chat:
+        options:
+          # :cloud — модель исполняется на Ollama Cloud (не локально), daemon проксирует.
+          # Откат на локальную: OLLAMA_CHAT_MODEL=llama3.1
+          model: ${OLLAMA_CHAT_MODEL:minimax-m3:cloud}
+          temperature: 0.2
+      embedding:
+        options:
+          model: bge-m3        # мультиязычные эмбеддинги (RU/KZ), размерность 1024
+    vectorstore:
+      pgvector:
+        initialize-schema: true   # создаёт таблицу vector_store + CREATE EXTENSION vector
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1024          # должно совпадать с моделью эмбеддингов (bge-m3 = 1024)
+
+# MinIO configuration
+minio:
+  endpoint: http://localhost:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket: eco-documents
+
+# Document processing
+document:
+  chunk:
+    size: 1000
+    overlap: 200
+
+# Agent configuration
+agent:
+  max-rag-results: 5
+  max-conversation-history: 20
+
+server:
+  port: 8080
+
+logging:
+  level:
+    kz.ecology: DEBUG
+    org.springframework.ai: DEBUG
